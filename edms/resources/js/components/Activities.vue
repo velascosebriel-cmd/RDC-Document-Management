@@ -1,8 +1,8 @@
 <template>
   <div class="p-4">
     <!-- Create New Activity Button -->
-    <div class="mb-3">
-      <button @click="openModal" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow">
+    <div class="mb-3 flex justify-end">
+      <button @click="openModal" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow">
         + Schedule A Meeting
       </button>
     </div>
@@ -22,13 +22,7 @@
           required
         />
         
-        <input 
-          type="text" 
-          v-model="form.type" 
-          placeholder="Type (e.g., meeting, conference)" 
-          class="border w-full p-2 rounded mb-2" 
-          required
-        />
+
         
         <input 
           type="datetime-local" 

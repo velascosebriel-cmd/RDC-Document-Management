@@ -1,8 +1,8 @@
 <template>
  
-  <div class="p-4">
+  <div class="">
     <!-- Activity Info Card -->     
-    <div class="mt-4 flex gap-2 py-4">
+    <div class=" flex gap-2 ">
       <button 
         @click="backToList"
         class="text-white bg-blue-600 px-4 py-2 rounded-lg shadow text-sm font-semibold"
@@ -11,46 +11,57 @@
        </button>
     </div>
     <div class="bg-white rounded-lg shadow p-4 mb-4">
-      <h1 class="text-2xl font-bold mb-3">{{ activityProp.activity }}</h1>
-      <div class="grid grid-cols-2 gap-4">
+      <p class="text-xl font-bold">{{ activityProp.activity }}</p>      
         <div>
-          <p class="text-gray-600 text-sm">Type</p>
-          <p class="font-semibold text-base">{{ activityProp.type }}</p>
+          
+          <p class="text-base">Date: <strong>{{ formatDate(activityProp.date) }}</strong></p>
         </div>
         <div>
-          <p class="text-gray-600 text-sm">Status</p>
-          <p class="font-semibold text-base">
-            <span :class="statusClass">{{ activityProp.status }}</span>
-          </p>
-        </div>
-        <div>
-          <p class="text-gray-600 text-sm">Date</p>
-          <p class="font-semibold text-base">{{ formatDate(activityProp.date) }}</p>
-        </div>
-        <div>
-          <p class="text-gray-600 text-sm">Location</p>
-          <p class="font-semibold text-base">{{ activityProp.location }}</p>
-        </div>
-      </div>
+          <p class=" text-base">Location:<strong>{{ activityProp.location }}</strong></p>
+        </div>                
     </div>
+    
     <!-- Attachments Section -->
     <div class="bg-white rounded-lg shadow p-4 mb-4">
       <div class="flex justify-between items-center mb-4">
         <h2 class="text-xl font-bold">Attachments & Documents</h2>
-        <div><button 
+        <div class="flex items-center space-x-2">
+      <!-- Upload Button -->
+      <div class="relative group">
+        <button 
           @click="showUploadModal = true"
-          class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow"
+          class="flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg shadow focus:outline-none focus:ring-2 focus:ring-blue-400 transition duration-200"
         >
-          + Upload File
+          <!-- Icon -->
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>Upload</span>
         </button>
-        <a 
-          :href="`/activities/${activityProp.id}/print-attendance`" 
-           target="_blank"
-          class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow"
-          >
-          Print Attendance Sheet
-          </a>
+
+        <!-- Tooltip -->
+        <span
+          class="absolute bottom-full mb-2 left-1/2 transform -translate-x-1/2 
+                 bg-gray-800 text-white text-xs rounded py-1 px-2 opacity-0 
+                 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none"
+        >
+          Upload Attachment
+        </span>
       </div>
+
+      <!-- Print Attendance Button -->
+      <a 
+        :href="`/activities/${activityProp.id}/print-attendance`" 
+        target="_blank"
+        class="flex items-center justify-center bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow focus:outline-none focus:ring-2 focus:ring-green-400 transition duration-200"
+      >
+        <!-- Icon -->
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 9h12M6 13h12M8 17h8M5 5h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z" />
+        </svg>
+        <span>Attendace Sheet</span>
+      </a>
+    </div>
         
       </div>
       <!-- Attachments List -->
@@ -75,14 +86,14 @@
     </span>
               </p>
               <p class="text-sm text-gray-500">{{ attachment.size || 'Unknown size' }}
-                <span v-if="attachment.template_type" class="ml-2 text-blue-600">• Template: {{ attachment.template_type }}</span>
+               
               <span v-if="attachment.updated_at" class="ml-2">
       • Updated: {{ formatDateTime(attachment.updated_at) }}
     </span>
               </p>
 
               <div class="flex gap-2 mt-1">
-                <span v-if="!attachment.has_document" class="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded">Not Generated</span>
+                
                 <span v-if="attachment.comments_count > 0" class="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded">💬 {{ attachment.comments_count }}</span>
               </div>
             </div>
@@ -142,17 +153,30 @@
     <!-- Upload Modal -->
     <div v-if="showUploadModal" class="fixed inset-0 flex items-center justify-center bg-gray-900 bg-opacity-50 z-50">
       <div class="bg-white p-6 rounded-lg shadow-lg max-w-md w-full relative">
-        <button @click="closeUploadModal" class="absolute top-3 right-3 text-gray-600 hover:text-black text-2xl">×</button>
+        <button @click="closeUploadModal" class="absolute top-2 right-3 text-white hover:bg-blue-700 ">X</button>
         <h2 class="text-lg font-semibold mb-4">Upload Attachment</h2>
+ 
         <div class="mb-4">
           <label class="block text-sm font-medium text-gray-700 mb-2">
-            Select File
+            Document Name
+          </label>
+          <input
+            type="text"
+            v-model="newAttachmentName"
+            placeholder="Enter document name"
+            class="block w-full text-sm border rounded p-2"
+          />
+        </div>
+        <div class="mb-4">
+          <label class="block text-sm font-medium text-gray-700 mb-2">
+            Select PDF File
           </label>
           <input 
             type="file" 
             @change="handleFileSelect"
             ref="fileInput"
             class="block w-full text-sm border rounded p-2"
+            accept=".pdf"
           />
           <p v-if="selectedFile" class="mt-2 text-sm text-gray-600">
             Selected: {{ selectedFile.name }}
@@ -162,7 +186,7 @@
           <button @click="closeUploadModal" class="px-4 py-2 rounded-lg bg-gray-300 font-semibold">Cancel</button>
           <button 
             @click="uploadFile" 
-            :disabled="!selectedFile || uploading"
+            :disabled="!selectedFile || uploading || !newAttachmentName || !isPdfSelected"
             class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:bg-gray-400 font-semibold"
           >
             {{ uploading ? 'Uploading...' : 'Upload' }}
@@ -174,17 +198,18 @@
 <!-- Revision Upload Modal -->
 <div v-if="showRevisionModal" class="fixed inset-0 flex items-center justify-center bg-gray-900 bg-opacity-50 z-50">
   <div class="bg-white p-6 rounded-lg shadow-lg max-w-md w-full relative">
-    <button @click="closeRevisionModal" class="absolute top-3 right-3 text-gray-600 hover:text-black text-2xl">×</button>
+    <button @click="closeRevisionModal" class="absolute top-2 right-3 text-white hover:bg-blue-700 ">X</button>
     <h2 class="text-lg font-semibold mb-4">Upload Revision for "{{ selectedAttachment?.name }}"</h2>
     <div class="mb-4">
       <label class="block text-sm font-medium text-gray-700 mb-2">
-        Select New Version
+        Select New Version (PDF Only)
       </label>
       <input 
         type="file" 
         @change="handleFileSelect"
         ref="revisionFileInput"
         class="block w-full text-sm border rounded p-2"
+        accept=".pdf"
       />
       <p v-if="selectedFile" class="mt-2 text-sm text-gray-600">
         Selected: {{ selectedFile.name }}
@@ -194,7 +219,7 @@
       <button @click="closeRevisionModal" class="px-4 py-2 rounded-lg bg-gray-300 font-semibold">Cancel</button>
       <button 
         @click="() => uploadRevision(selectedAttachment)"
-        :disabled="!selectedFile || uploading"
+        :disabled="!selectedFile || uploading || !isPdfSelected"
         class="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:bg-gray-400 font-semibold"
       >
         {{ uploading ? 'Uploading...' : 'Upload Revision' }}
@@ -252,7 +277,7 @@ const zoomLevel = ref(1)
 const showRevisionModal = ref(false)
 const selectedAttachment = ref(null)
 const revisionFileInput = ref(null)
-
+const newAttachmentName = ref('')
 // Computed
 const statusClass = computed(() => {
   const status = props.activityProp.status?.toLowerCase()
@@ -346,9 +371,13 @@ const generateDocument = async (attachment) => {
 function viewAttachment(attachment) {
   // Use activityProp id (route-model binding expects activity id in URL)
   const activityId = props.activityProp.id
-  const url = `/activities/${activityId}/attachments/${attachment.id}/view`
+  let url = `/activities/${activityId}/attachments/${attachment.id}/view`
+
+  if (attachment.revision) {
+    url += `?revision=${attachment.revision}`
+  }
   // Open in a new tab so the viewer loads independently
-  window.open(url, '_blank')
+  window.location.href = url;
 }
 
 
@@ -580,6 +609,10 @@ const determineTemplateFromFilename = (filename) => {
   if (name.includes('agenda')) return 'agenda'
   return 'general'
 }
+//Computed property to check file selected
+const isPdfSelected = computed(() => {
+  return selectedFile.value && selectedFile.value.type === 'application/pdf'
+})
 
 const handleFileSelect = (event) => {
   selectedFile.value = event.target.files[0]
@@ -588,7 +621,8 @@ const handleFileSelect = (event) => {
 const closeUploadModal = () => {
   showUploadModal.value = false
   selectedFile.value = null
-    if (fileInput.value) {
+  newAttachmentName.value = ''
+  if (fileInput.value) {
     fileInput.value.value = ''
     }
 }
@@ -600,6 +634,7 @@ const uploadFile = async () => {
   uploading.value = true;
   const formData = new FormData();
   formData.append('file', selectedFile.value);
+  formData.append('name', newAttachmentName.value)
 
   try {
     const response = await fetch(`/api/activities/${props.activityProp.id}/attachments`, {
@@ -644,6 +679,11 @@ const uploadFile = async () => {
 
 
 const uploadRevision = async (attachment) => {
+  if (!selectedFile.value) {
+    alert('Please select a PDF  file to upload as a revision.');
+    return;
+  }
+
   const formData = new FormData();
   formData.append('file', selectedFile.value);
   formData.append('is_revision', true);
@@ -660,13 +700,14 @@ const uploadRevision = async (attachment) => {
 
     if (!response.ok) {
       const errorText = await response.text();
+      console.error('Upload failed:', errorText);
+      alert(`Upload failed: ${errorText}`);
       throw new Error(`Upload failed with status ${response.status}: ${errorText}`);
     }
 
     const data = await response.json();
 
     if (data.success && data.attachment) {
-  
       Object.assign(attachment, {
         revision: data.attachment.revision,
         size: formatFileSize(data.attachment.size),
@@ -674,12 +715,15 @@ const uploadRevision = async (attachment) => {
       });
 
       alert('Revision uploaded successfully! ✅');
-      closeUploadModal();
+      closeRevisionModal();
+    } else {
+      console.error('Invalid response from server:', data);
+      alert('Failed to upload revision: Invalid response from server.');
     }
   } catch (error) {
     console.error('Revision upload error:', error);
     alert('Failed to upload revision: ' + error.message);
-  } finally {
+  } finally {  // ADDED finally block
     uploading.value = false;
   }
 };

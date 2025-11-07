@@ -20,11 +20,11 @@ Route::get('/activities/{activity}/print-attendance', [ActivityController::class
     ->name('activities.print-attendance');
 
 // NEW: Document viewer page
-Route::prefix('activities/{activity}/attachments')->group(function () {
-    Route::post('/upload', [AttachmentController::class, 'upload'])->name('attachments.upload');
-    Route::get('/{attachment}/view', [AttachmentController::class, 'view'])->name('attachments.view');
-    Route::get('/open/{id}', [AttachmentController::class, 'open'])->name('attachments.open');
-    Route::delete('/{id}', [AttachmentController::class, 'destroy'])->name('attachments.destroy');
+Route::prefix('activities/{activity}/attachments')->name('attachments.')->group(function () {
+    //Route::post('/upload', [AttachmentController::class, 'upload'])->name('attachments.upload');
+    Route::get('/{attachment}/view', [AttachmentController::class, 'view'])->name('view');
+    Route::get('/open/{id}', [AttachmentController::class, 'open'])->name('open');
+    Route::delete('/{id}', [AttachmentController::class, 'destroy'])->name('.web.destroy');
 });
 
 // Participants Management
@@ -36,23 +36,7 @@ Route::prefix('api')->name('api.')->group(function () {
     
     // Activities
     Route::apiResource('activities', ActivityController::class);
-    Route::prefix('activities/{activity}')->group(function () {
-        // Participants
-        Route::get('participants', [ActivityController::class, 'participants'])
-            ->name('activities.participants');
-        Route::post('participants/attach', [ActivityController::class, 'attachParticipants'])
-            ->name('activities.participants.attach');
-        Route::delete('participants/{participant}', [ActivityController::class, 'detachParticipant'])
-            ->name('activities.participants.detach');
-        Route::patch('participants/{participant}/attendance', [ActivityController::class, 'updateAttendance'])
-            ->name('activities.participants.attendance');
-        
-        // Attachments for specific activity
-        Route::post('attachments', [AttachmentController::class, 'store'])
-            ->name('activities.attachments.store');
-        Route::get('attachments', [AttachmentController::class, 'index'])
-            ->name('activities.attachments.index');
-    });
+
     
     // General Participants routes
     Route::apiResource('participants', ParticipantController::class);
@@ -61,6 +45,8 @@ Route::prefix('api')->name('api.')->group(function () {
     
 
     // Attachments
+    Route::post('attachments/{attachment}/revisions', [AttachmentController::class, 'uploadRevision'])
+        ->name('attachments.revisions.upload');
     Route::post('activities/{activity}/attachments', [AttachmentController::class, 'upload'])
         ->name('attachments.upload');
     Route::get('attachments/{id}/status', [AttachmentController::class, 'status'])
@@ -68,8 +54,7 @@ Route::prefix('api')->name('api.')->group(function () {
     Route::get('attachments/{id}/preview', [AttachmentController::class, 'preview'])
         ->name('attachments.preview');
     Route::delete('attachments/{id}', [AttachmentController::class, 'destroy'])
-        ->name('attachments.destroy');
-    Route::get('/attachments/{id}/open', [AttachmentController::class, 'open'])->name('attachments.open');
+        ->name('attachments.api.destroy');
 
     
     // Comments
@@ -91,29 +76,3 @@ Route::prefix('api')->name('api.')->group(function () {
 
 });
 
-Route::prefix('api')->group(function () {
-    // Activities
-    Route::apiResource('activities', ActivityController::class);
-    
-    // Attachments
-    Route::post('activities/{activity}/attachments', [AttachmentController::class, 'upload'])
-        ->name('attachments.upload');
-    Route::get('attachments/{id}/status', [AttachmentController::class, 'status'])
-        ->name('attachments.status');
-    Route::get('attachments/{id}/preview', [AttachmentController::class, 'preview'])
-        ->name('attachments.preview');
-    Route::delete('attachments/{id}', [AttachmentController::class, 'destroy'])
-        ->name('attachments.destroy');
-    
-    // Comments
-    Route::get('attachments/{attachment}/comments', [CommentController::class, 'index'])
-        ->name('comments.index');
-    Route::post('attachments/{attachment}/comments', [CommentController::class, 'store'])
-        ->name('comments.store');
-    Route::delete('comments/{comment}', [CommentController::class, 'destroy'])
-        ->name('comments.destroy');
-    
-    // Documents
-    Route::post('documents/generate', [DocumentController::class, 'generate'])
-        ->name('documents.generate');
-});

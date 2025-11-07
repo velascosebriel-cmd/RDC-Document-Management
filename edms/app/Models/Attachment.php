@@ -14,6 +14,7 @@ class Attachment extends Model
         'path',
         'size',
         'mime_type',
+        'revision',
     ];
 
     public function activity(): BelongsTo

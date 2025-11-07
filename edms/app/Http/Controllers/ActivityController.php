@@ -18,7 +18,6 @@ class ActivityController extends Controller
     {
         $validated = $request->validate([
             'activity' => 'required|string|max:255',
-            'type'     => 'required|string',
             'date'     => 'required|date',
             'location' => 'required|string|max:255',
             'status'   => 'required|string',
@@ -54,7 +53,6 @@ class ActivityController extends Controller
     {
         $validated = $request->validate([
             'activity' => 'required|string|max:255',
-            'type' => 'required|string|max:255',
             'date' => 'required|date',
             'location' => 'required|string|max:255',
             'status' => 'required|string|max:50',
@@ -96,7 +94,16 @@ class ActivityController extends Controller
 
     public function printAttendance(Activity $activity)
     {
-    $participants = Participant::orderBy('name')
+
+        $participants = Participant::query()
+        ->orderByRaw("CASE 
+            WHEN LOWER(position) LIKE '%chairperson%' THEN 1
+            WHEN LOWER(position) LIKE '%co-chair%' THEN 2
+            WHEN LOWER(position) LIKE '%vice-chair%' THEN 3
+            WHEN LOWER(position) LIKE '%secretary%' THEN 4
+            ELSE 5 
+        END")
+        ->orderBy('name')
         ->get();
 
     return view('activities.print-attendance', [

@@ -3,18 +3,18 @@
 @section('title', 'View Attachment')
 
 @section('content')
-<div class="max-w-7xl mx-auto px-4 py-4">
+<div class="h-screen flex flex-col">
 
     <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4">
         <div class="flex items-center space-x-4">
             <a href="{{ route('activities.show', $activity->id) }}" 
-               class="inline-flex items-center px-4 py-2 text-base font-semibold text-gray-700 bg-white border border-gray-300 rounded-lg shadow hover:bg-gray-50 hover:text-gray-900">
+               class="inline-flex items-center px-4 py-2 text-base font-semibold text-white bg-blue-600 border border-gray-300 rounded-lg shadow hover:bg-blue-700 transition">
                 <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
                 </svg>
                 Back
             </a>
-            <h3 class="mb-0 text-2xl font-bold text-gray-800">
+            <h3 class="mb-0 text-xl font-bold text-gray-800">
                 📄 {{ $attachment->name }}
             </h3>
         </div>
@@ -22,11 +22,11 @@
         <div class="mt-4 sm:mt-0 sm:ml-4 flex items-center">
             <a href="{{ route('attachments.open', ['activity' => $activity->id, 'id' => $attachment->id]) }}"
                target="_blank"
-               class="inline-flex items-center px-4 py-2 text-base font-semibold text-white bg-blue-600 rounded-lg shadow hover:bg-blue-700 transition">
+               class="inline-flex items-center px-4 py-2 text-base font-semibold text-white bg-green-600 rounded-lg shadow hover:bg-green-700 transition">
                 <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z"/>
                 </svg>
-                <span>View Original File</span>
+                <span>Open in New Tab</span>
             </a>
         </div>
     </div>
@@ -67,9 +67,7 @@
                                 <span><span class="font-medium text-gray-700">Type:</span> {{ $mime }}</span>
                                 <span class="hidden md:inline"><span class="font-medium text-gray-700">URL:</span> <a href="{{ $openUrl }}" target="_blank" class="text-blue-600 hover:text-blue-700">{{ $openUrl }}</a></span>
                             </div>
-                            <div class="text-gray-500">
-                                <span class="font-medium text-gray-600">Debug:</span> Activity ID: {{ $activity->id }}, Attachment ID: {{ $attachment->id }}
-                            </div>
+
                         </div>
                         <div class="flex-1 relative">
                             <iframe src="{{ $openUrl }}" 

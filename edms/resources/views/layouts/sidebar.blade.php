@@ -26,7 +26,7 @@
 
         <li class="mb-1">
         <x-nav-link :href="route('participants')" :active="request()->routeIs('participants')">
-        CAR RDC Members
+        RDC Members
         </x-nav-link>
         </li>
 

@@ -24,7 +24,7 @@ class AttachmentController extends Controller
         // Create attachment record
         $attachment = Attachment::create([
             'activity_id' => $activity->id,
-            'name' => $file->getClientOriginalName(),
+            'name' => $request->input('name'),
             'path' => $path,
             'size' => $file->getSize(),
             'mime_type' => $file->getMimeType(),
@@ -38,6 +38,44 @@ class AttachmentController extends Controller
                 'size' => $attachment->size,
             ]
         ]);
+    }
+
+    public function uploadRevision(Request $request, Attachment $attachment)
+    {
+        $request->validate([
+            'file' => 'required|file|max:10240', // Example validation
+        ]);
+
+        try {
+            $file = $request->file('file');
+            $filename = $file->getClientOriginalName();
+            $size = $file->getSize();
+
+            $revision = $attachment->revision + 1;
+            $path = $file->storeAs('attachments', 'rev_' . $revision . '_' . $filename, 'public');
+
+            $attachment->update([
+                'revision' => $revision,
+                'size' => $size,
+                'path' => $path,
+                'updated_at' => now(),
+            ]);
+
+            // Load the updated attachment data
+            $attachment->refresh();
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Revision uploaded successfully',
+                'attachment' => $attachment, // Include the updated attachment data
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Revision upload failed: ' . $e->getMessage(),
+            ], 500);
+        }
     }
 
     public function view(Activity $activity, Attachment $attachment)
@@ -121,6 +159,7 @@ class AttachmentController extends Controller
 
         return response()->json(['success' => true]);
     }
+
     public function open(Activity $activity, $id)
     {
         $attachment = Attachment::findOrFail($id);

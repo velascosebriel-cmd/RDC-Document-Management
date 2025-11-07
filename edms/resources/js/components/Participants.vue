@@ -1,7 +1,7 @@
 <template>
-  <div class="p-4">
+  <div class="">
     <!-- Add New Participant Button -->
-    <div class="mb-3">
+    <div class="mb-3 flex justify-end">
       <button
         @click="openModal"
         class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg shadow"
@@ -18,7 +18,7 @@
       <div class="bg-white p-6 rounded-lg shadow-lg max-w-md w-full relative">
         <button
           @click="closeModal"
-          class="absolute top-3 right-3 text-gray-600 hover:text-black"
+          class="absolute top-3 right-3 text-white hover:text-black"
         >
           ×
         </button>
@@ -27,12 +27,7 @@
           {{ form.id ? 'Edit Participant' : 'Add Participant' }}
         </h2>
 
-        <input
-          type="text"
-          v-model="form.office_agency"
-          placeholder="Agency Name"
-          class="border w-full p-2 rounded mb-2"
-        />
+        
         <input
           type="text"
           v-model="form.name"
@@ -45,7 +40,23 @@
           placeholder="Position / Designation"
           class="border w-full p-2 rounded mb-2"
         />
-
+        <input
+          type="text"
+          v-model="form.office_agency"
+          placeholder="Agency Name"
+          class="border w-full p-2 rounded mb-2"
+        />
+        <select
+          v-model="form.category"
+          class="border w-full p-2 rounded mb-2"
+        >
+          <option value="">Select Category</option>
+          <option v-for="category in categories" 
+                  :key="category" 
+                  :value="category">
+            {{ category }}
+          </option>
+        </select>
 
 
         <div class="flex justify-end gap-2 mt-4">
@@ -65,55 +76,99 @@
 
     <!-- Participants Table -->
     <div class="overflow-x-auto mt-6">
+    <div v-for="category in categories" :key="category" class="mb-6">
+      <h3 class="text-lg font-semibold mb-2 text-blue-600">{{ category }}</h3>
       <table class="min-w-full border border-gray-200 rounded-lg shadow-md">
         <thead>
-          <tr class="bg-green-600 text-white">
+          <tr class="bg-blue-600 text-white">
             <th class="px-4 py-2 text-left">Name</th>
             <th class="px-4 py-2 text-left">Agency</th>
             <th class="px-4 py-2 text-left">Position</th>
-
             <th class="px-4 py-2 text-left">Actions</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="p in participants" :key="p.id">
-            
+          <tr v-for="p in groupedParticipants[category]" :key="p.id">
             <td class="border px-4 py-2">{{ p.name }}</td>
             <td class="border px-4 py-2">{{ p.office_agency }}</td>
             <td class="border px-4 py-2">{{ p.position }}</td>
-
             <td class="border px-4 py-2">
               <button
                 @click="editParticipant(p)"
-                class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded shadow"
+                class="text-white bg-gray-300 hover:text-white p-2  focus:outline-none focus:ring-2 focus:ring-blue-500 mx-1"
+                title="Edit"
               >
-                Edit
+                      <svg
+                        class="w-5 h-5"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                        ></path>
+                      </svg>
               </button>
               <button
                 @click="deleteParticipant(p.id)"
-                class="bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded shadow"
+                class="text-white bg-gray-300 hover:text-red-400  p-2  focus:outline-none focus:ring-2 focus:ring-blue-500 mx-1"
+                title="Delete"
               >
-                Delete
+                <svg
+                  class="w-5 h-5"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                  ></path>
+                </svg>
               </button>
             </td>
           </tr>
-          <tr v-if="participants.length === 0">
-            <td colspan="5" class="text-center text-gray-500 py-4">
-              No participants found.
+          <tr v-if="!groupedParticipants[category]?.length">
+            <td colspan="4" class="text-center text-gray-500 py-4">
+              No participants in this category.
             </td>
           </tr>
         </tbody>
       </table>
     </div>
+    </div>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 
 const participants = ref([])
 const loading = ref(false)
 const showModal = ref(false)
+const categories = ref([
+'RDC',  
+'HOR',
+  'LGUs',
+  'RLAs/NGAs',
+  'PSRs',
+  'SNVMs'
+])
+
+const groupedParticipants = computed(() => {
+  const groups = {}
+  categories.value.forEach(category => {
+    groups[category] = participants.value.filter(p => p.category === category)
+  })
+  return groups
+})
 
 const form = ref({
   id: null,
@@ -121,6 +176,7 @@ const form = ref({
   name: '',
   position: '',
   gender: '',
+  category: '',
 })
 
 // Fetch Participants
@@ -135,7 +191,7 @@ const fetchParticipants = async () => {
 }
 
 const openModal = () => {
-  form.value = { id: null, agency_name: '', name: '', position: '', gender: '' }
+  form.value = { id: null, name: '',  position: '', agency_name: '', gender: '',category: '' }
   showModal.value = true
 }
 
@@ -194,8 +250,10 @@ const saveParticipant = async () => {
       if (form.value.id) {
         const idx = participants.value.findIndex((p) => p.id === form.value.id)
         if (idx !== -1) participants.value[idx] = data.participant
+        alert('Participant updated successfully ✅')
       } else {
         participants.value.unshift(data.participant)
+        alert('Participant added successfully ✅')
       }
       closeModal()
     } else {
