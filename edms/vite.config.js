@@ -16,10 +16,10 @@ export default defineConfig({
         vue(), // 👈 enable Vue single-file components (.vue)
     ],
     server: {
-        host: 'local.edms.depdevcar.com', // optional for your custom domain
+        host: 'local.edms.depdevcar.gov.ph', // optional for your custom domain
         cors: true,
         hmr: {
-            host: 'local.edms.depdevcar.com',
+            host: 'local.edms.depdevcar.gov.ph',
         },
     },
 });
